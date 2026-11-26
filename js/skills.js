@@ -1,0 +1,87 @@
+// Edit this file to change the copy, colours and camera angles.
+//
+// Each skill lights up one region of the voxel brain. `region` must match a
+// region id produced in voxels.js. `yaw` / `pitch` (degrees) are the pose the
+// head turns to so that region faces the viewer; keep `yaw` increasing so the
+// head keeps spinning the same way as you scroll.
+
+export const SKILLS = [
+  {
+    region: 'ux',
+    title: 'UX Design',
+    lobe: 'Temporoparietal junction',
+    fn: 'Empathy & perspective-taking',
+    text: 'I start with people. I map journeys, flows and edge cases until the product feels obvious to the person using it.',
+    tags: ['Journeys', 'Flows', 'Usability'],
+    color: '#ff6b9a',
+    yaw: 78,
+    pitch: 6,
+  },
+  {
+    region: 'ui',
+    title: 'UI Design',
+    lobe: 'Occipital lobe',
+    fn: 'Visual processing',
+    text: 'Type, colour, spacing and motion, tuned pixel by pixel into interfaces and design systems that hold up at scale.',
+    tags: ['Visual design', 'Design systems', 'Interaction'],
+    color: '#ffc145',
+    yaw: 168,
+    pitch: 10,
+  },
+  {
+    region: 'ai',
+    title: 'AI Prototyping',
+    lobe: 'Cerebellum',
+    fn: 'Speed & muscle memory',
+    text: 'I pair with AI tools to turn rough ideas into working, clickable prototypes in hours, then test them while the idea is still warm.',
+    tags: ['Vibe coding', 'LLM prototypes', 'Rapid iteration'],
+    color: '#9a86ff',
+    yaw: 204,
+    pitch: -4,
+  },
+  {
+    region: 'ia',
+    title: 'Information Architecture',
+    short: 'IA',
+    lobe: 'Parietal lobe',
+    fn: 'Spatial maps & wayfinding',
+    text: 'I organise content, navigation and naming so people always know where they are and what comes next.',
+    tags: ['Sitemaps', 'Taxonomy', 'Navigation'],
+    color: '#3ddad7',
+    yaw: 240,
+    pitch: 34,
+  },
+  {
+    region: 'research',
+    title: 'Research',
+    lobe: 'Temporal lobe',
+    fn: 'Listening, language & memory',
+    text: 'Interviews, usability tests and data, distilled into insights a team can actually act on.',
+    tags: ['Interviews', 'Testing', 'Synthesis'],
+    color: '#77e06a',
+    yaw: 282,
+    pitch: 6,
+  },
+  {
+    region: 'thinking',
+    title: 'Design Thinking',
+    lobe: 'Frontal lobe',
+    fn: 'Creative problem solving',
+    text: 'I frame the real problem first, then diverge, converge and facilitate teams toward ideas worth building.',
+    tags: ['Framing', 'Workshops', 'Ideation'],
+    color: '#ff8a3d',
+    yaw: 322,
+    pitch: 26,
+  },
+  {
+    region: 'strategy',
+    title: 'Business Strategy',
+    lobe: 'Prefrontal cortex',
+    fn: 'Planning & decisions',
+    text: 'I tie design choices to business goals, so the work moves metrics as well as pixels.',
+    tags: ['Product vision', 'Prioritisation', 'Metrics'],
+    color: '#5aa9ff',
+    yaw: 352,
+    pitch: 12,
+  },
+];

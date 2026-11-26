@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kai · Inside my head</title>
+  <meta name="description" content="A rotating voxel portrait of Kai. Scroll to look inside the brain: UX, UI, design thinking, IA, AI prototyping, research and business strategy.">
+  <meta name="theme-color" content="#15141b">
+  <link rel="preload" href="assets/fonts/silkscreen-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/pixelify-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <canvas id="overlay" aria-hidden="true"></canvas>
+
+  <header class="intro" id="intro">
+    <p class="eyebrow">Player 1</p>
+    <h1>Hi, I'm Kai.</h1>
+    <p class="lede">Scroll to take a look inside my head.</p>
+  </header>
+
+  <div class="hint" id="hint" aria-hidden="true">
+    <span>Scroll</span>
+    <i></i>
+  </div>
+
+  <main id="tips" aria-label="Skills"></main>
+
+  <nav class="pips" id="pips" aria-label="Skills"></nav>
+
+  <footer class="outro" id="outro">
+    <p class="eyebrow">Fully loaded</p>
+    <h2>That's what's on my mind.</h2>
+    <button type="button" id="again">Spin again</button>
+  </footer>
+
+  <!-- Gives the page its scroll length; one screen per stop. -->
+  <div class="track" id="track" aria-hidden="true"></div>
+
+  <noscript><p class="noscript">This portrait needs JavaScript to spin.</p></noscript>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
