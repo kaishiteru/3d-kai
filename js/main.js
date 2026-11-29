@@ -121,10 +121,13 @@ function setOpen(open) {
 
 // ---- layout --------------------------------------------------------------
 
-let W = 0, H = 0, px = 4, mobile = false;
+let W = 0, H = 0, px = 4, mobile = false, tipBottoms = [], tipBottom = 0;
 function resize() {
   W = innerWidth; H = innerHeight;
   mobile = W <= 820;
+  // On phones the card sits on top and the head is framed in the space below it.
+  tipBottoms = tips.map((tip) => tip.offsetTop + tip.offsetHeight);
+  if (!tipBottom) tipBottom = tipBottoms[0];
   // One chunky screen pixel per `px` CSS pixels.
   px = Math.max(2, Math.round(Math.min(H, W * 1.8) / 240));
   const lw = Math.ceil(W / px), lh = Math.ceil(H / px);
@@ -132,6 +135,7 @@ function resize() {
   overlay.width = lw; overlay.height = lh;
 }
 addEventListener('resize', resize);
+document.fonts?.ready.then(resize);
 resize();
 
 // ---- pixel leader lines ---------------------------------------------------
@@ -160,8 +164,8 @@ function drawLeader(i, amount, time) {
   const r = tips[i].getBoundingClientRect();
   let sx, sy, ex, ey;
   if (mobile) {
-    sx = (r.left + r.width / 2) / px; sy = r.top / px - 1;
-    ex = sx; ey = sy - 6;
+    sx = (r.left + r.width / 2) / px; sy = r.bottom / px;
+    ex = sx; ey = sy + 4;
   } else {
     const left = i % 2 === 0;
     sx = (left ? r.right : r.left - px) / px; sy = (r.top + 30) / px;
@@ -265,9 +269,16 @@ function frame(now) {
   // Camera: whole bust for the intro, push in on the head while it is open.
   const aspect = W / H, z = state.open;
   const end = smooth(LAST - 0.6, LAST, t); // make room for the outro line
-  const span = lerp(Math.max(52, 36 / aspect), Math.max(36, 27 / aspect), z) * (1 + 0.14 * end);
+  let skillSpan = Math.max(36, 27 / aspect), skillY = 0.5;
+  if (mobile) {
+    // Follow the height of whichever card is showing.
+    if (state.active >= 0) tipBottom = damp(tipBottom, tipBottoms[state.active], 6, dt);
+    skillSpan = Math.max(26 / aspect, 24 / (1 - tipBottom / H));
+    skillY = tipBottom / H + 10.5 / skillSpan;
+  }
+  const span = lerp(Math.max(52, 38 / aspect), skillSpan, z) * (1 + 0.14 * end);
   const focusY = lerp(-4, 2, z);
-  const screenY = lerp(mobile ? 0.57 : 0.54, mobile ? 0.33 : 0.5, z) - 0.1 * end;
+  const screenY = lerp(mobile ? 0.57 : 0.54, skillY, z) - 0.1 * end;
   camera.top = span / 2; camera.bottom = -span / 2;
   camera.right = (span * aspect) / 2; camera.left = -camera.right;
   camera.position.y = focusY + (screenY - 0.5) * span;

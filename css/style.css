@@ -261,14 +261,13 @@ button:active { transform: translate(var(--u), var(--u)); box-shadow: none; }
 @media (max-width: 820px) {
   body { font-size: 16px; }
   .tip, .tip--left, .tip--right {
-    top: auto;
+    top: 44px;
     left: 12px;
     right: 12px;
-    bottom: 12px;
     width: auto;
     padding: 14px 14px 12px;
     --shift: 0px;
-    transform: translateY(calc(var(--u) * 4));
+    transform: translateY(calc(var(--u) * -4));
   }
   .tip.is-active { transform: none; }
   .tip h2 { margin-top: 8px; }

@@ -49,13 +49,14 @@ function mix(a, b, t) {
 function inHead(x, y, z, grow = 0) {
   const dy = y - 0.5;
   let kx = 1, kz = 1;
-  if (y < -2) {
-    const t = Math.min(1, (-2 - y) / 7.5);
-    kx = 1 - 0.34 * Math.pow(t, 1.4);
-    kz = 1 - 0.22 * Math.pow(t, 1.4);
+  if (y < -3) {
+    // Cheeks angle in along a defined jawline to a square chin.
+    const t = Math.min(1, (-3 - y) / 6.5);
+    kx = 1 - 0.4 * Math.pow(t, 1.5);
+    kz = 1 - 0.12 * Math.pow(t, 1.5);
   }
   const a = 7.6 * kx + grow, b = 10 + grow, c = 8.1 * kz + grow;
-  const p = 3.2;
+  const p = dy < 0 ? 4.5 : 3.2; // boxier below the eyes
   return Math.pow(Math.abs(x) / a, p) + Math.pow(Math.abs(dy) / b, p) + Math.pow(Math.abs(z) / c, p) <= 1;
 }
 
@@ -66,8 +67,8 @@ function hairMinY(x, z) {
   if (z < -2) return -5;
   if (z < 1) return 1;
   if (z < 2.5) return -1;
-  if (z < 5) return 4 + (z - 2.5);
-  return 7 + (ax >= 3 && ax <= 5 ? 1 : 0);
+  if (z < 5) return 3.5 + (z - 2.5);
+  return 6 + (ax >= 4 && ax <= 5 ? 1 : 0);
 }
 
 const BRAIN_C = { x: 0, y: 4.6, z: -0.6 };
@@ -174,12 +175,16 @@ export function buildKai() {
   };
   for (const s of [-1, 1]) {
     for (let i = 2; i <= 5; i++) paint(s * i, 1, PAL.brow);
-    for (let i = 2; i <= 5; i++) paint(s * i, 0, PAL.skinShade); // eyelid
+    for (let i = 2; i <= 5; i++) paint(s * i, 0, mix(PAL.skin, PAL.skinShade, 0.35)); // eyelid
+    paint(s * 5, 0, PAL.skinShade);
+    for (let i = 4; i <= 5; i++) paint(s * i, -2, mix(PAL.skin, PAL.skinLight, 0.7)); // cheekbone
+    // Contour under the cheekbone so the jawline reads from the front.
+    for (let y = -7; y <= -4; y++) for (let i = 5; i <= 7; i++) paint(s * i, y, mix(PAL.skin, PAL.skinShade, 0.55));
     paint(s * 2, -1, PAL.eyeWhite);
     paint(s * 3, -1, PAL.eyeDark);
     paint(s * 4, -1, PAL.eyeDark);
     paint(s * 5, -1, PAL.eyeWhite);
-    paint(s * 3, -5, mix(PAL.lip, PAL.skinDeep, 0.5)); // corners turn up into a smile
+    paint(s * 3, -5, mix(PAL.skin, PAL.lip, 0.55)); // corners turn up into a smile
   }
   // nose
   const nz = frontZ(0, -2) + 1;
@@ -192,9 +197,9 @@ export function buildKai() {
   // mouth + a hint of stubble
   for (let x = -2; x <= 2; x++) {
     paint(x, -6, PAL.lip);
-    paint(x, -5, mix(PAL.skin, 0x6b5a52, 0.13));
+    paint(x, -5, mix(PAL.skin, 0x6b5a52, 0.06));
   }
-  for (let x = -1; x <= 1; x++) paint(x, -8, mix(PAL.skin, 0x6b5a52, 0.1));
+  for (let x = -1; x <= 1; x++) paint(x, -8, mix(PAL.skin, PAL.skinLight, 0.5)); // chin highlight
 
   // ears
   for (const s of [-1, 1])
@@ -208,7 +213,7 @@ export function buildKai() {
   for (let y = -14; y <= -7; y++)
     for (let x = -4; x <= 4; x++)
       for (let z = -5; z <= 3; z++)
-        if (x * x + (z + 1) * (z + 1) <= 3.6 * 3.6)
+        if (x * x + (z + 1) * (z + 1) <= 4.1 * 4.1)
           put(x, y, z, hash(x, y, z) > 0.5 ? PAL.skinShade : mix(PAL.skinShade, PAL.skinDeep, 0.4), 'neck');
 
   // --- raglan henley ------------------------------------------------------
@@ -216,11 +221,11 @@ export function buildKai() {
   const inTorso = (x, y, z) => {
     if (y < -23 || y > -11) return false;
     const ax = Math.abs(x), az = Math.abs(z + 1);
-    if (Math.pow(ax / 14.4, 4) + Math.pow(az / 5.6, 3) > 1) return false;
+    if (Math.pow(ax / 15.6, 4) + Math.pow(az / 5.6, 3) > 1) return false;
     const top = -11.5 - Math.pow(Math.max(0, ax - 4), 1.3) * 0.22 - Math.pow(az / 5.6, 3) * 2;
     return y <= top;
   };
-  for (let x = -15; x <= 15; x++)
+  for (let x = -16; x <= 16; x++)
     for (let y = -23; y <= -11; y++)
       for (let z = -7; z <= 5; z++)
         if (inTorso(x, y, z)) torso.add(key(x, y, z));
@@ -235,9 +240,9 @@ export function buildKai() {
     let c;
     // Measure the raglan seam from the shoulder line, ignoring the rounded edge.
     const ys = y + Math.pow(Math.abs(z + 1) / 5.6, 3) * 2;
-    if (ax > 5.5 + (-11.5 - ys) * 0.75) c = n > 0.8 ? PAL.navyLight : PAL.navy;
+    if (ax > 6 + (-11.5 - ys) * 0.8) c = n > 0.8 ? PAL.navyLight : PAL.navy;
     else c = n > 0.8 ? PAL.greyLight : n < 0.2 ? PAL.greyDark : PAL.grey;
-    if (isTop && Math.hypot(x, z + 1) <= 6) c = PAL.navy; // collar
+    if (isTop && Math.hypot(x, z + 1) <= 6.4) c = PAL.navy; // collar
     if (isFront && x === 0 && y <= -13 && y >= -20) {
       c = y === -15 || y === -18 ? PAL.button : PAL.greyDark; // placket + buttons
     }
