@@ -183,7 +183,7 @@ function drawLeader(i, amount, time) {
   if (amount > 0.97) {
     // Target reticle: a blinking pixel square on the region itself.
     const X = Math.round(tx), Y = Math.round(ty);
-    const big = reduceMotion || Math.floor(time * 2.5) % 2 === 0;
+    const big = reduceMotion || Math.sin(time * 10.4) > 0;
     const h = big ? 4 : 3;
     ctx.fillStyle = '#000';
     ctx.fillRect(X - h - 1, Y - h - 1, h * 2 + 3, h * 2 + 3);
@@ -201,7 +201,7 @@ const POSES = [{ yaw: 0, pitch: 0 }, ...SKILLS.map((s) => ({ yaw: s.yaw, pitch: 
 const RAD = Math.PI / 180;
 
 const state = {
-  yaw: 0, pitch: 0, open: 0,
+  yaw: 0, pitch: 0, open: 0, end: 0,
   glow: SKILLS.map(() => 0),
   line: SKILLS.map(() => 0),
   active: -2,
@@ -222,9 +222,12 @@ function frame(now) {
   // Hold each pose around its stop, ease between stops.
   const i = Math.min(LAST - 1, Math.floor(t)), f = t - i;
   const e = smooth(0.2, 0.8, f);
-  state.yaw = damp(state.yaw, lerp(POSES[i].yaw, POSES[i + 1].yaw, e), 9, dt);
+  const yawTarget = lerp(POSES[i].yaw, POSES[i + 1].yaw, e);
+  // 0 and 360 look the same, so a jump between the two ends should not unwind the spin.
+  if (Math.abs(yawTarget - state.yaw) > 300) state.yaw += yawTarget > state.yaw ? 360 : -360;
+  state.yaw = damp(state.yaw, yawTarget, 9, dt);
   state.pitch = damp(state.pitch, lerp(POSES[i].pitch, POSES[i + 1].pitch, e), 9, dt);
-  const sway = reduceMotion ? 0 : Math.sin(time * 0.7) * 2.5;
+  const sway = reduceMotion ? 0 : Math.sin(time * 0.65) * 2.5;
   group.rotation.set(state.pitch * RAD, (state.yaw + sway) * RAD, 0);
   group.position.y = reduceMotion ? 0 : Math.round(Math.sin(time * 1.3) * 1.2) * 0.25;
 
@@ -255,7 +258,7 @@ function frame(now) {
     state.glow[k] = damp(state.glow[k], allLit || k === active ? 1 : 0, 7, dt);
     state.line[k] = damp(state.line[k], k === active ? 1 : 0, k === active ? 5 : 14, dt);
   }
-  const pulse = reduceMotion ? 1.08 : 1.08 + 0.14 * Math.sin(time * 5);
+  const pulse = reduceMotion ? 1.08 : 1.08 + 0.14 * Math.sin(time * 5.2);
   brainColors.forEach((c, k) => {
     if (c.idx == null) col.copy(c.dim);
     else {
@@ -268,7 +271,8 @@ function frame(now) {
 
   // Camera: whole bust for the intro, push in on the head while it is open.
   const aspect = W / H, z = state.open;
-  const end = smooth(LAST - 0.6, LAST, t); // make room for the outro line
+  state.end = damp(state.end, smooth(LAST - 0.6, LAST, t), 5, dt); // make room for the outro line
+  const end = state.end;
   let skillSpan = Math.max(36, 27 / aspect), skillY = 0.5;
   if (mobile) {
     // Follow the height of whichever card is showing.
